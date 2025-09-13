@@ -2,68 +2,144 @@
 
 openapi: 3.0.0
 info:
-  title: Login API
+  title: API de Autenticação de Usuários
   version: 1.0.0
+  description: |
+    API para registro, login, logout e consulta de usuário autenticado.
+    Possui autenticação JWT e exemplos de uso para facilitar integração.
+tags:
+  - name: Autenticação
+    description: Endpoints relacionados à autenticação de usuários
+  - name: Usuário
+    description: Endpoints para informações do usuário
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+  schemas:
+    RegisterRequest:
+      type: object
+      required:
+        - name
+        - email
+        - password
+      properties:
+        name:
+          type: string
+          example: "João Silva"
+        email:
+          type: string
+          example: "joao@email.com"
+        password:
+          type: string
+          example: "senhaSegura123"
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          example: "joao@email.com"
+        password:
+          type: string
+          example: "senhaSegura123"
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "João Silva"
+        email:
+          type: string
+          example: "joao@email.com"
 paths:
   /auth/register:
     post:
-      summary: Register a new user
+      tags:
+        - Autenticação
+      summary: Registrar novo usuário
+      description: Cria um novo usuário na plataforma.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                name:
-                  type: string
-                email:
-                  type: string
-                password:
-                  type: string
+              $ref: '#/components/schemas/RegisterRequest'
+            example:
+              name: "João Silva"
+              email: "joao@email.com"
+              password: "senhaSegura123"
       responses:
         "201":
-          description: User registered successfully
+          description: Usuário registrado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        "400":
+          description: Dados inválidos ou usuário já existe
   /auth/login:
     post:
-      summary: Log in a user
+      tags:
+        - Autenticação
+      summary: Realizar login
+      description: Autentica o usuário e retorna um token JWT.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                email:
-                  type: string
-                password:
-                  type: string
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: "joao@email.com"
+              password: "senhaSegura123"
       responses:
         "200":
-          description: User logged in successfully
+          description: Login realizado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        "401":
+          description: Credenciais inválidas
   /auth/logout:
     post:
-      summary: Logout user (revokes token)
+      tags:
+        - Autenticação
+      summary: Logout do usuário
+      description: Revoga o token JWT do usuário autenticado.
       security:
         - bearerAuth: []
       responses:
         "200":
           description: Logout realizado com sucesso
         "401":
-          description: Unauthorized
+          description: Token inválido ou não enviado
   /auth/me:
     get:
-      summary: Get current user
+      tags:
+        - Usuário
+      summary: Consultar usuário atual
+      description: Retorna as informações do usuário autenticado.
       security:
         - bearerAuth: []
       responses:
         "200":
-          description: Current user info
+          description: Dados do usuário autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
         "401":
-          description: Unauthorized
+          description: Token inválido ou não enviado
